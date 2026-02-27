@@ -37,6 +37,8 @@ namespace CRM_Backend.Controllers.Self
         {
             var userId = User.GetUserId();
             var result = await _self.GetProfileAsync(userId);
+            Console.WriteLine(User.HasClaim("account_status", "Active"));
+
             return Ok(result);
         }
 

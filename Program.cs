@@ -130,6 +130,12 @@ builder.Services.Configure<EmailSettings>(
 builder.Services.Configure<SmtpSettings>(
     builder.Configuration.GetSection("Smtp"));
 
+builder.Services.Configure<CookiePolicyOptions>(options =>
+{
+    options.MinimumSameSitePolicy = SameSiteMode.None;
+    options.Secure = CookieSecurePolicy.Always;
+});
+
 // --------------------------------------------------
 // Authentication (JWT)
 // --------------------------------------------------
@@ -139,9 +145,11 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = false; // set true in prod
+        options.RequireHttpsMetadata = true;
         options.SaveToken = true;
         options.MapInboundClaims = false;
+
+
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -172,6 +180,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("PASSWORD_RESET_COMPLETED",
         policy => policy.Requirements.Add(
             new ForcePasswordResetRequirement()));
+  
 });
 
 // --------------------------------------------------
@@ -190,6 +199,8 @@ builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider,
     PermissionPolicyProvider>();
+
+
 
 // Services
 builder.Services.AddScoped<IPasswordService, PasswordService>();
@@ -245,10 +256,11 @@ if (app.Environment.IsDevelopment() ||
     app.UseSwaggerUI();
 }
 
-
+app.UseHttpsRedirection();
 app.UseCors("DefaultCors");
 
-app.UseHttpsRedirection();
+
+app.UseCookiePolicy();
 
 app.UseAuthentication();
 app.UseAuthorization();
